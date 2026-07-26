@@ -1,0 +1,51 @@
+@model Portfolio.Models.ContactMessage
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Message Details";
+}
+
+<div class="admin-header-bar">
+    <div>
+        <h1 class="admin-title">Message Details</h1>
+        <p style="color: #94a3b8; font-size: 0.95rem;">Submitted on @Model.SubmittedAt.ToString("MMMM dd, yyyy 'at' HH:mm UTC")</p>
+    </div>
+    <a asp-action="Index" class="btn btn-outline">&larr; Back to Inbox</a>
+</div>
+
+<div class="admin-form-card" style="max-width: 900px;">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 2rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--admin-border);">
+        <div>
+            <h2 style="font-size: 1.5rem; color: #fff; margin-bottom: 0.5rem;">@Model.Subject</h2>
+            <div style="font-size: 1.05rem; color: var(--primary-cyan); font-weight: 600;">
+                From: @Model.SenderName &lt;<a href="mailto:@Model.SenderEmail" style="text-decoration: underline;">@Model.SenderEmail</a>&gt;
+            </div>
+        </div>
+        <div>
+            <a href="mailto:@Model.SenderEmail?subject=Re: @Model.Subject" class="btn btn-primary">
+                <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                    <path d="M15.854.146a.5.5 0 0 1 .11.54l-5.819 14.547a.75.75 0 0 1-1.329.124l-3.178-4.995L.643 7.184a.75.75 0 0 1 .124-1.33L15.314.037a.5.5 0 0 1 .54.11ZM6.636 10.07l2.761 4.338L14.13 2.576 6.636 10.07Zm-1.804-2.88 4.338 2.761 7.494-7.494-11.832 4.733Z"/>
+                </svg>
+                Reply via Email
+            </a>
+        </div>
+    </div>
+
+    <div style="background: rgba(15, 23, 42, 0.6); padding: 2rem; border-radius: 12px; border: 1px solid var(--admin-border); margin-bottom: 2rem;">
+        <h4 style="color: #94a3b8; font-size: 0.85rem; text-transform: uppercase; margin-bottom: 1rem;">Message Content:</h4>
+        <p style="white-space: pre-wrap; font-size: 1.05rem; line-height: 1.7; color: #f1f5f9;">@Model.Message</p>
+    </div>
+
+    <div style="display: flex; gap: 1rem;">
+        <form asp-action="ToggleRead" asp-route-id="@Model.Id" method="post">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn btn-outline">
+                @(Model.IsRead ? "Mark as Unread" : "Mark as Read")
+            </button>
+        </form>
+
+        <form asp-action="Delete" asp-route-id="@Model.Id" method="post" onsubmit="return confirm('Delete this message permanently?');">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn btn-outline" style="border-color: rgba(239,68,68,0.4); color: #ef4444;">Delete Message</button>
+        </form>
+    </div>
+</div>

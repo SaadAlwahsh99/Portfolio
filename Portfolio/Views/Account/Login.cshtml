@@ -1,0 +1,65 @@
+@model Portfolio.Models.ViewModels.LoginViewModel
+@{
+    Layout = null;
+    ViewData["Title"] = "Admin Portal Login";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Portfolio</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+</head>
+<body style="background: #0b0f19; display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 1.5rem;">
+    <div style="width: 100%; max-width: 440px;" class="glass-panel admin-form-card">
+        <div style="text-align: center; margin-bottom: 2rem;">
+            <div class="brand-icon" style="margin: 0 auto 1rem; width: 48px; height: 48px; font-size: 1.3rem;">A</div>
+            <h2 style="font-size: 1.75rem; color: #fff;">Admin Authentication</h2>
+            <p style="color: var(--text-muted); font-size: 0.9rem;">Sign in to access portfolio management tools</p>
+        </div>
+
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger" style="display: @(ViewData.ModelState.IsValid ? "none" : "block"); font-size: 0.88rem;"></div>
+
+        <form asp-controller="Account" asp-action="Login" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="ReturnUrl" />
+
+            <div class="form-group">
+                <label asp-for="Username" class="form-label">Admin Username</label>
+                <input asp-for="Username" class="form-control" placeholder="Enter admin username" autofocus required />
+                <span asp-validation-for="Username" style="color: #f87171; font-size: 0.8rem;"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Password" class="form-label">Password</label>
+                <input asp-for="Password" type="password" class="form-control" placeholder="Enter password" required />
+                <span asp-validation-for="Password" style="color: #f87171; font-size: 0.8rem;"></span>
+            </div>
+
+            <div class="form-group" style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 2rem;">
+                <input asp-for="RememberMe" id="RememberMe" style="accent-color: var(--primary-cyan); width: 18px; height: 18px;" />
+                <label for="RememberMe" style="font-size: 0.9rem; color: var(--text-muted); cursor: pointer;">Remember session for 12 hours</label>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%;">
+                Sign In to Dashboard
+            </button>
+        </form>
+
+        <div style="margin-top: 1.5rem; padding: 0.85rem; border-radius: 6px; background: rgba(34,211,238,0.06); border: 1px dashed rgba(34,211,238,0.2); font-size: 0.82rem; color: #cbd5e1; text-align: left;">
+            <div style="font-weight: 600; color: #22d3ee; margin-bottom: 0.25rem; display: flex; align-items: center; gap: 0.3rem;">
+                ℹ️ Demo Access Details
+            </div>
+            Username: <code style="background: rgba(15,23,42,0.6); padding: 0.1rem 0.3rem; border-radius: 3px; font-family: monospace; color: #fff;">admin</code><br/>
+            Password: <code style="background: rgba(15,23,42,0.6); padding: 0.1rem 0.3rem; border-radius: 3px; font-family: monospace; color: #fff;">Admin@123456</code>
+        </div>
+
+        <div style="margin-top: 2rem; padding-top: 1.25rem; border-top: 1px solid var(--border-color); text-align: center;">
+            <a asp-controller="Home" asp-action="Index" style="display: inline-block; color: var(--primary-cyan); font-size: 0.85rem;">&larr; Return to Public Portfolio</a>
+        </div>
+    </div>
+</body>
+</html>

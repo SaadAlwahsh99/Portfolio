@@ -1,0 +1,362 @@
+@model Portfolio.Models.ViewModels.HomeViewModel
+@{
+    ViewData["Title"] = Model.Get("hero.title", "Information Management Specialist & Data Analyst");
+}
+
+<!-- ═══════════════════════════════════════════════════ HERO ═══ -->
+<section id="hero" class="hero-section">
+    <div class="container">
+        <div class="hero-grid">
+            <!-- Left: Text Content -->
+            <div class="hero-content" data-aos="fade-right">
+                <div class="hero-badge">
+                    <span class="status-dot"></span>
+                    @Model.Get("hero.badge", "Available for Consulting & Enterprise Solutions")
+                </div>
+
+                <h1 class="hero-title">
+                    @Model.Get("hero.name", "Your Name")
+                </h1>
+
+                <h2 class="hero-subtitle">
+                    <span class="text-gradient">@Model.Get("hero.title", "Information Management Specialist & Data Analyst")</span>
+                </h2>
+
+                <p class="hero-intro">
+                    @Model.Get("hero.intro", "Architecting end-to-end data systems, automated ETL pipelines, KoboToolbox field integrations, and executive Power BI dashboards to empower data-driven decision making.")
+                </p>
+
+                <div class="hero-actions">
+                    <a asp-action="DownloadCv" class="btn btn-primary">
+                        <svg width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
+                            <path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z"/>
+                            <path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708l3 3z"/>
+                        </svg>
+                        Download CV
+                    </a>
+                    <a href="#contact" class="btn btn-outline">
+                        <svg width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
+                            <path d="M0 4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V4Zm2-1a1 1 0 0 0-1 1v.217l7 4.2 7-4.2V4a1 1 0 0 0-1-1H2Z"/>
+                        </svg>
+                        Contact Me
+                    </a>
+                </div>
+            </div>
+
+            <!-- Right: Animated Profile Photo Panel -->
+            <div class="hero-visual">
+                <div class="photo-panel">
+                    <!-- Pulsing halo -->
+                    <div class="photo-halo"></div>
+
+                    <!-- Spinning gradient ring -->
+                    <div class="photo-ring">
+                        <div class="photo-ring-inner"></div>
+                    </div>
+
+                    <!-- Profile Photo -->
+                    <div class="photo-frame">
+                        <img src="@Model.Get("hero.photo", "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=600&q=80")"
+                             alt="@Model.Get("hero.name", "Profile Photo")" />
+                    </div>
+
+                    <!-- Available badge -->
+                    <div class="photo-available-badge">
+                        <div class="status-dot"></div>
+                        Open to Work
+                    </div>
+
+                    <!-- Floating Tech Chips -->
+                    <div class="tech-chip tech-chip-1">🐍 Python</div>
+                    <div class="tech-chip tech-chip-2">⚡ Power BI</div>
+                    <div class="tech-chip tech-chip-3">🗄️ SQL</div>
+                    <div class="tech-chip tech-chip-4">📋 KoboToolbox</div>
+                    <div class="tech-chip tech-chip-5">🎯 Meta Ads</div>
+                    <div class="tech-chip tech-chip-6">📊 R Lang</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════ ABOUT ═══ -->
+<section id="about" class="section">
+    <div class="container">
+        <div class="section-title-wrap">
+            <div class="section-subtitle">@Model.Get("about.section_subtitle", "Core Capabilities")</div>
+            <h2 class="section-title">@Model.Get("about.section_title", "Architecting Enterprise Data & Automation")</h2>
+        </div>
+
+        <div class="about-grid">
+            @{
+                var aboutCardNums = Model.Content.Keys
+                    .Where(k => k.StartsWith("about.card") && k.EndsWith(".icon"))
+                    .Select(k => {
+                        var part = k.Replace("about.card", "").Replace(".icon", "");
+                        return int.TryParse(part, out int n) ? n : 0;
+                    })
+                    .Where(n => n > 0)
+                    .OrderBy(n => n)
+                    .ToList();
+                if (!aboutCardNums.Any()) { aboutCardNums = new List<int> { 1, 2, 3 }; }
+            }
+            @foreach (var cardNum in aboutCardNums)
+            {
+                var cardVisible = Model.Get($"about.card{cardNum}.visible", "true");
+                if (cardVisible == "false") continue;
+
+                <div class="about-card glass-panel">
+                    <div class="about-icon">@Model.Get($"about.card{cardNum}.icon", "⭐")</div>
+                    <h3>@Model.Get($"about.card{cardNum}.title", "")</h3>
+                    <p>@Model.Get($"about.card{cardNum}.desc", "")</p>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════ SKILLS ═══ -->
+<section id="skills" class="section" style="background: rgba(18, 26, 43, 0.3);">
+    <div class="container">
+        <div class="section-title-wrap">
+            <div class="section-subtitle">@Model.Get("skills.section_subtitle", "Technical Toolkit")</div>
+            <h2 class="section-title">@Model.Get("skills.section_title", "Tools, Technologies & Languages")</h2>
+        </div>
+
+        <div class="skills-grid">
+            @{
+                var skillNums = Model.Content.Keys
+                    .Where(k => k.StartsWith("skills.") && k.EndsWith(".name"))
+                    .Select(k => {
+                        var part = k.Replace("skills.", "").Replace(".name", "");
+                        return int.TryParse(part, out int n) ? n : 0;
+                    })
+                    .Where(n => n > 0)
+                    .OrderBy(n => n)
+                    .ToList();
+            }
+            @foreach (var skillNum in skillNums)
+            {
+                var skillVisible = Model.Get($"skills.{skillNum}.visible", "true");
+                if (skillVisible == "false") continue;
+
+                var icon = Model.Get($"skills.{skillNum}.icon", "💡");
+                var name = Model.Get($"skills.{skillNum}.name", "");
+                var desc = Model.Get($"skills.{skillNum}.desc", "");
+                if (!string.IsNullOrWhiteSpace(name))
+                {
+                    <div class="skill-pill glass-panel">
+                        <div class="skill-icon-wrap">@icon</div>
+                        <div class="skill-name">@name</div>
+                        <div class="skill-desc">@desc</div>
+                    </div>
+                }
+            }
+        </div>
+    </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════ PORTFOLIO ═══ -->
+<section id="portfolio" class="section">
+    <div class="container">
+        <div class="section-title-wrap">
+            <div class="section-subtitle">Portfolio Showcase</div>
+            <h2 class="section-title">Featured Projects & Data Solutions</h2>
+        </div>
+
+        <!-- Dynamic Category Filter Tabs -->
+        <div class="filter-tabs">
+            <button class="filter-btn active" data-filter="all">All Categories</button>
+            @foreach (var category in Model.Categories)
+            {
+                <button class="filter-btn" data-filter="@category.Slug">@category.Name</button>
+            }
+        </div>
+
+        <!-- Projects Grid -->
+        <div class="portfolio-grid">
+            @foreach (var project in Model.Projects)
+            {
+                var categorySlug = project.Category?.Slug ?? "uncategorized";
+                <div class="project-card glass-panel" data-category="@categorySlug">
+                    <a asp-action="ProjectDetails" asp-route-id="@project.Id" class="project-img-wrapper" style="text-decoration: none; display: block; overflow: hidden; position: relative;">
+                        <img src="@project.ImageUrl" alt="@project.Title" class="project-img" loading="lazy" />
+                        <span class="project-category-badge">@(project.Category?.Name ?? "General")</span>
+                    </a>
+                    <div class="project-body">
+                        <h3 class="project-title">
+                            <a asp-action="ProjectDetails" asp-route-id="@project.Id" style="color: inherit; text-decoration: none; transition: var(--transition);">
+                                @project.Title
+                            </a>
+                        </h3>
+                        <p class="project-desc">@project.Description</p>
+
+                        <div class="tech-tags">
+                            @if (!string.IsNullOrEmpty(project.TechStack))
+                            {
+                                foreach (var tag in project.TechStack.Split(',', StringSplitOptions.RemoveEmptyEntries))
+                                {
+                                    <span class="tag">@tag.Trim()</span>
+                                }
+                            }
+                        </div>
+
+                        <div class="project-footer">
+                            <a asp-action="ProjectDetails" asp-route-id="@project.Id" class="project-link">
+                                View Details
+                                <svg width="14" height="14" fill="currentColor" viewBox="0 0 16 16">
+                                    <path fill-rule="evenodd" d="M1 8a.5.5 0 0 1 .5-.5h11.793l-3.147-3.146a.5.5 0 0 1 .708-.708l4 4a.5.5 0 0 1 0 .708l-4 4a.5.5 0 0 1-.708-.708L13.293 8.5H1.5A.5.5 0 0 1 1 8z"/>
+                                </svg>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════ CONTACT ═══ -->
+<section id="contact" class="section" style="background: rgba(18, 26, 43, 0.4);">
+    <div class="container">
+        <div class="section-title-wrap">
+            <div class="section-subtitle">@Model.Get("contact.section_subtitle", "Get In Touch")</div>
+            <h2 class="section-title">@Model.Get("contact.section_title", "Let's Discuss Your Data & Automation Needs")</h2>
+        </div>
+
+        <div class="contact-grid">
+            <div class="contact-info-card glass-panel">
+                <div>
+                    <h3 style="font-size: 1.5rem; margin-bottom: 1.5rem;">Contact Information</h3>
+
+                    <div class="info-item">
+                        <div class="info-icon">📧</div>
+                        <div>
+                            <div class="info-title">Email</div>
+                            <div class="info-val">@Model.Get("contact.email", "contact@portfolio.domain")</div>
+                        </div>
+                    </div>
+
+                    <div class="info-item">
+                        <div class="info-icon">📍</div>
+                        <div>
+                            <div class="info-title">Location</div>
+                            <div class="info-val">@Model.Get("contact.location", "Remote & On-Site Global Consulting")</div>
+                        </div>
+                    </div>
+
+                    <div class="info-item">
+                        <div class="info-icon">💼</div>
+                        <div>
+                            <div class="info-title">Services</div>
+                            <div class="info-val">@Model.Get("contact.services", "Data Systems, Automation Pipelines, BI Dashboards")</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="info-title" style="margin-bottom: 0.75rem;">Connect on Social Media</div>
+                    <div class="social-links">
+                        <a href="@Model.Get("contact.linkedin","https://linkedin.com")" target="_blank" class="social-icon" title="LinkedIn">in</a>
+                        <a href="@Model.Get("contact.github","https://github.com")" target="_blank" class="social-icon" title="GitHub">gh</a>
+                        <a href="@Model.Get("contact.twitter","https://twitter.com")" target="_blank" class="social-icon" title="X / Twitter">x</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="contact-form-card glass-panel">
+                <div id="formAlert" style="display: none;"></div>
+
+                @if (TempData["SuccessMessage"] != null)
+                {
+                    <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+                }
+
+                <form id="contactForm" asp-action="SubmitContact" method="post">
+                    @Html.AntiForgeryToken()
+
+                    <div class="form-group">
+                        <label asp-for="NewMessage.SenderName" class="form-label">Full Name</label>
+                        <input asp-for="NewMessage.SenderName" class="form-control" placeholder="e.g. Sarah Jenkins" required />
+                        <span asp-validation-for="NewMessage.SenderName" style="color:#f87171;font-size:0.8rem;"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="NewMessage.SenderEmail" class="form-label">Email Address</label>
+                        <input asp-for="NewMessage.SenderEmail" type="email" class="form-control" placeholder="e.g. sarah@example.com" required />
+                        <span asp-validation-for="NewMessage.SenderEmail" style="color:#f87171;font-size:0.8rem;"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="NewMessage.Subject" class="form-label">Subject</label>
+                        <input asp-for="NewMessage.Subject" class="form-control" placeholder="e.g. Data Dashboard Consultation" />
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="NewMessage.Message" class="form-label">Message</label>
+                        <textarea asp-for="NewMessage.Message" class="form-control" placeholder="Describe your project, system requirements, or inquiry..." required></textarea>
+                        <span asp-validation-for="NewMessage.Message" style="color:#f87171;font-size:0.8rem;"></span>
+                    </div>
+
+                    <button type="submit" id="submitBtn" class="btn btn-primary" style="width: 100%;">
+                        <svg width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
+                            <path d="M15.854.146a.5.5 0 0 1 .11.54l-5.819 14.547a.75.75 0 0 1-1.329.124l-3.178-4.995L.643 7.184a.75.75 0 0 1 .124-1.33L15.314.037a.5.5 0 0 1 .54.11Z"/>
+                        </svg>
+                        Send Message
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+@section Scripts {
+<script>
+    // Category Dynamic Filter
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.addEventListener('click', function () {
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            const filter = this.getAttribute('data-filter');
+            document.querySelectorAll('.project-card').forEach(card => {
+                const show = filter === 'all' || card.getAttribute('data-category') === filter;
+                card.style.display = show ? 'flex' : 'none';
+                card.style.opacity = show ? '1' : '0';
+            });
+        });
+    });
+
+    // AJAX Contact Submission
+    $('#contactForm').on('submit', function (e) {
+        e.preventDefault();
+        const $btn = $('#submitBtn');
+        $btn.prop('disabled', true).text('Sending…');
+
+        $.ajax({
+            url: $(this).attr('action'),
+            type: 'POST',
+            data: $(this).serialize(),
+            headers: { 'X-Requested-With': 'XMLHttpRequest' },
+            success: function (r) {
+                $btn.prop('disabled', false).text('Send Message');
+                const $alert = $('#formAlert');
+                if (r.success) {
+                    $alert.attr('class', 'alert alert-success').text(r.message).show();
+                    document.getElementById('contactForm').reset();
+                } else {
+                    $alert.attr('class', 'alert alert-danger').text(r.message).show();
+                }
+            },
+            error: function () {
+                $btn.prop('disabled', false).text('Send Message');
+                $('#formAlert').attr('class', 'alert alert-danger').text('An unexpected error occurred.').show();
+            }
+        });
+    });
+</script>
+}

@@ -1,0 +1,163 @@
+@inject Portfolio.Data.ApplicationDbContext DbContext
+@{
+    var brandIcon = DbContext.SiteContents.FirstOrDefault(c => c.SectionKey == "brand.logo_icon")?.ContentValue ?? "DS";
+    var brandText = DbContext.SiteContents.FirstOrDefault(c => c.SectionKey == "brand.logo_text")?.ContentValue ?? "DataSpecialist.io";
+    
+    // Highlight the extension (.io, .com etc) if any
+    var mainText = brandText;
+    var suffixText = "";
+    int lastDot = brandText.LastIndexOf('.');
+    if (lastDot >= 0 && lastDot < brandText.Length - 1)
+    {
+        mainText = brandText.Substring(0, lastDot);
+        suffixText = brandText.Substring(lastDot);
+    }
+
+    // ── Color Theme System ─────────────────────────────────
+    var themeActive = DbContext.SiteContents.FirstOrDefault(c => c.SectionKey == "theme.active")?.ContentValue ?? "cyber-teal";
+
+    // (c1=primary/cyan, c2=secondary/indigo, c3=tertiary/purple)
+    var themes = new Dictionary<string, (string c1, string c2, string c3)>
+    {
+        ["cyber-teal"]   = ("#06b6d4", "#6366f1", "#a855f7"),
+        ["ocean-blue"]   = ("#0ea5e9", "#3b82f6", "#6366f1"),
+        ["emerald"]      = ("#10b981", "#059669", "#06b6d4"),
+        ["sunset-fire"]  = ("#f97316", "#ef4444", "#ec4899"),
+        ["rose-gold"]    = ("#f43f5e", "#ec4899", "#a855f7"),
+        ["golden-hour"]  = ("#eab308", "#f97316", "#ef4444"),
+        ["neon-pink"]    = ("#ec4899", "#a855f7", "#8b5cf6"),
+        ["forest-green"] = ("#22c55e", "#84cc16", "#10b981"),
+        ["royal-purple"] = ("#8b5cf6", "#7c3aed", "#6366f1"),
+        ["crimson-red"]  = ("#ef4444", "#dc2626", "#f97316"),
+        ["arctic-sky"]   = ("#38bdf8", "#0ea5e9", "#06b6d4"),
+        ["violet-dream"] = ("#7c3aed", "#a855f7", "#ec4899"),
+    };
+    var tc = themes.ContainsKey(themeActive) ? themes[themeActive] : themes["cyber-teal"];
+
+    // ── Background Style System ────────────────────────────
+    var bgActive = DbContext.SiteContents.FirstOrDefault(c => c.SectionKey == "theme.bg")?.ContentValue ?? "deep-space";
+
+    // (color=base hex, g1=top-left radial rgba, g2=bottom-right radial rgba)
+    var backgrounds = new Dictionary<string, (string color, string g1, string g2)>
+    {
+        ["deep-space"]  = ("#0b0f19", "rgba(99,102,241,0.08)",  "rgba(6,182,212,0.08)"),
+        ["pure-void"]   = ("#060608", "rgba(0,0,0,0)",           "rgba(0,0,0,0)"),
+        ["midnight"]    = ("#09060f", "rgba(168,85,247,0.12)",   "rgba(99,102,241,0.08)"),
+        ["obsidian"]    = ("#0e0e0f", "rgba(255,255,255,0.03)",  "rgba(255,255,255,0.02)"),
+        ["dark-forest"] = ("#060d08", "rgba(16,185,129,0.10)",   "rgba(34,197,94,0.06)"),
+        ["deep-ocean"]  = ("#050d18", "rgba(14,165,233,0.12)",   "rgba(59,130,246,0.08)"),
+        ["dark-ember"]  = ("#130809", "rgba(239,68,68,0.10)",    "rgba(249,115,22,0.07)"),
+        ["aurora"]      = ("#060e10", "rgba(6,182,212,0.14)",    "rgba(16,185,129,0.09)"),
+        ["dark-rose"]   = ("#13060e", "rgba(244,63,94,0.10)",    "rgba(236,72,153,0.08)"),
+        ["cosmic"]      = ("#060718", "rgba(99,102,241,0.14)",   "rgba(56,189,248,0.09)"),
+        ["shadow-mist"] = ("#0c0d10", "rgba(148,163,184,0.06)", "rgba(100,116,139,0.04)"),
+        ["dark-plum"]   = ("#0c0812", "rgba(139,92,246,0.14)",   "rgba(167,85,247,0.09)"),
+    };
+    var bg = backgrounds.ContainsKey(bgActive) ? backgrounds[bgActive] : backgrounds["deep-space"];
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Information Management Specialist & Data Analyst</title>
+    <meta name="description" content="Senior Portfolio of Information Management Specialist & Data Analyst. Expertise in enterprise data systems, KoboToolbox automation, Power BI dashboards, and digital marketing analytics." />
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+
+    <!-- ── Active Color Theme Overrides ── -->
+    <style id="theme-vars">
+        :root {
+            --primary-cyan:     @tc.c1;
+            --primary-indigo:   @tc.c2;
+            --primary-purple:   @tc.c3;
+            --gradient-accent:  linear-gradient(135deg, @tc.c1 0%, @tc.c2 50%, @tc.c3 100%);
+            --gradient-glow:    linear-gradient(135deg, @(tc.c1 + "22") 0%, @(tc.c2 + "22") 50%, @(tc.c3 + "22") 100%);
+            --border-accent:    @(tc.c2 + "4D");
+            --shadow-neon:      0 0 25px @(tc.c2 + "40");
+            --bg-dark:          @bg.color;
+        }
+        body {
+            background-color: @bg.color;
+            background-image:
+                radial-gradient(circle at 15% 15%, @bg.g1 0%, transparent 40%),
+                radial-gradient(circle at 85% 85%, @bg.g2 0%, transparent 40%);
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation Header -->
+    <header class="site-header">
+        <div class="container nav-wrapper">
+            <a href="/#hero" class="brand-logo">
+                <span class="brand-icon">@brandIcon</span>
+                <span>@mainText<span style="color: var(--primary-cyan)">@suffixText</span></span>
+            </a>
+
+            <nav>
+                <ul class="nav-menu">
+                    <li><a href="#hero" class="nav-link">Home</a></li>
+                    <li><a href="#about" class="nav-link">About</a></li>
+                    <li><a href="#skills" class="nav-link">Skills</a></li>
+                    <li><a href="#portfolio" class="nav-link">Projects</a></li>
+                    <li><a href="#contact" class="nav-link">Contact</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main role="main">
+        @RenderBody()
+    </main>
+
+    <!-- Site Footer -->
+    <footer class="site-footer" style="padding: 2.5rem 0; border-top: 1px solid var(--border-color); background: rgba(11,15,25,0.85);">
+        <div class="container" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+            <p style="margin: 0; font-size: 0.9rem; color: var(--text-muted);">&copy; @DateTime.Now.Year Information Management Specialist & Data Analyst. Built with ASP.NET Core 8.</p>
+            <div class="admin-portal-wrapper" style="position: relative; display: inline-block;">
+                <a href="#" onclick="toggleAdminCred(event)" class="footer-admin-link" style="color: rgba(255,255,255,0.25); font-size: 0.8rem; text-decoration: none; display: inline-flex; align-items: center; gap: 0.4rem; transition: var(--transition);">
+                    <svg width="12" height="12" fill="currentColor" viewBox="0 0 16 16">
+                        <path d="M8 1a2 2 0 0 1 2 2v4H6V3a2 2 0 0 1 2-2zm3 6V3a3 3 0 0 0-6 0v4a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/>
+                    </svg>
+                    Admin Portal
+                </a>
+                <div id="admin-cred-popover" style="display: none; position: absolute; bottom: 130%; right: 0; background: #0f172a; border: 1px solid #334155; padding: 1rem; border-radius: 8px; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.5); min-width: 220px; z-index: 9999; text-align: left; font-family: sans-serif;">
+                    <h4 style="margin: 0 0 0.5rem 0; font-size: 0.85rem; color: #f1f5f9; display: flex; align-items: center; gap: 0.25rem; border-bottom: 1px solid #1e293b; padding-bottom: 0.25rem;">🔑 Admin Access</h4>
+                    <div style="font-size: 0.72rem; color: #94a3b8; margin-bottom: 0.5rem;">Use these credentials to log in:</div>
+                    <div style="font-size: 0.78rem; color: #cbd5e1; margin-bottom: 0.25rem; display: flex; justify-content: space-between;">
+                        <span><strong>User:</strong></span> <code style="background: #1e293b; padding: 0.05rem 0.25rem; border-radius: 3px; font-family: monospace;">admin</code>
+                    </div>
+                    <div style="font-size: 0.78rem; color: #cbd5e1; margin-bottom: 0.75rem; display: flex; justify-content: space-between; gap: 0.5rem;">
+                        <span><strong>Pass:</strong></span> <code style="background: #1e293b; padding: 0.05rem 0.25rem; border-radius: 3px; font-family: monospace;">Admin@123456</code>
+                    </div>
+                    <a href="/Account/Login" style="display: block; text-align: center; font-size: 0.75rem; padding: 0.35rem; text-decoration: none; border-radius: 4px; background: #06b6d4; color: #0f172a; font-weight: bold; transition: 0.2s;">Go to Login Page</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script>
+        var _credOpen = false;
+        function toggleAdminCred(e) {
+            e.preventDefault(); e.stopPropagation();
+            _credOpen = !_credOpen;
+            document.getElementById('admin-cred-popover').style.display = _credOpen ? 'block' : 'none';
+        }
+        document.addEventListener('click', function() {
+            if (_credOpen) { _credOpen = false; document.getElementById('admin-cred-popover').style.display='none'; }
+        });
+        document.getElementById('admin-cred-popover')?.addEventListener('click', function(e) {
+            e.stopPropagation();
+        });
+    </script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

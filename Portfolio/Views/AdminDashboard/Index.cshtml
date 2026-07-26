@@ -1,0 +1,116 @@
+@model Portfolio.Models.ViewModels.DashboardViewModel
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Dashboard Overview";
+}
+
+<div class="admin-header-bar">
+    <div>
+        <h1 class="admin-title">Dashboard Metrics</h1>
+        <p style="color: #94a3b8; font-size: 0.95rem;">System overview and portfolio performance metrics</p>
+    </div>
+    <a asp-controller="AdminProjects" asp-action="Create" class="btn btn-primary">
+        + Add New Project
+    </a>
+</div>
+
+<!-- Metrics Overview Cards -->
+<div class="metrics-grid">
+    <div class="metric-card">
+        <div class="metric-info">
+            <h4>Total Projects</h4>
+            <div class="value">@Model.TotalProjects</div>
+        </div>
+        <div class="metric-icon-box icon-purple">📁</div>
+    </div>
+
+    <div class="metric-card">
+        <div class="metric-info">
+            <h4>Categories</h4>
+            <div class="value">@Model.TotalCategories</div>
+        </div>
+        <div class="metric-icon-box icon-cyan">🏷️</div>
+    </div>
+
+    <div class="metric-card">
+        <div class="metric-info">
+            <h4>Total Messages</h4>
+            <div class="value">@Model.TotalMessages</div>
+        </div>
+        <div class="metric-icon-box icon-indigo">✉️</div>
+    </div>
+
+    <div class="metric-card">
+        <div class="metric-info">
+            <h4>Unread Messages</h4>
+            <div class="value" style="color: #fbbf24;">@Model.UnreadMessages</div>
+        </div>
+        <div class="metric-icon-box icon-amber">🔔</div>
+    </div>
+</div>
+
+<!-- Recent Content Tables -->
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+    <!-- Recent Projects -->
+    <div class="table-card">
+        <div class="table-header">
+            <h3 style="font-size: 1.1rem; color: #fff;">Recent Projects</h3>
+            <a asp-controller="AdminProjects" asp-action="Index" style="color: #818cf8; font-size: 0.85rem;">View All &rarr;</a>
+        </div>
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Category</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var project in Model.RecentProjects)
+                {
+                    <tr>
+                        <td style="font-weight: 600; color: #fff;">@project.Title</td>
+                        <td><span class="tag">@(project.Category?.Name ?? "General")</span></td>
+                        <td style="color: #94a3b8; font-size: 0.85rem;">@project.CreatedAt.ToString("MMM dd, yyyy")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Recent Messages -->
+    <div class="table-card">
+        <div class="table-header">
+            <h3 style="font-size: 1.1rem; color: #fff;">Recent Inbox Messages</h3>
+            <a asp-controller="AdminMessages" asp-action="Index" style="color: #818cf8; font-size: 0.85rem;">View All &rarr;</a>
+        </div>
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Sender</th>
+                    <th>Subject</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var msg in Model.RecentMessages)
+                {
+                    <tr>
+                        <td style="font-weight: 600; color: #fff;">@msg.SenderName</td>
+                        <td style="color: #cbd5e1;">@msg.Subject</td>
+                        <td>
+                            @if (msg.IsRead)
+                            {
+                                <span class="badge-read">Read</span>
+                            }
+                            else
+                            {
+                                <span class="badge-unread">Unread</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

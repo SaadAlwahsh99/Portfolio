@@ -1,0 +1,683 @@
+@model IEnumerable<Portfolio.Models.SiteContent>
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Edit Site Content";
+    var activeTab = ViewData["ActiveTab"]?.ToString() ?? "hero";
+
+    var contentByGroup = Model.GroupBy(c => c.GroupName)
+        .ToDictionary(g => g.Key, g => g.OrderBy(x => x.DisplayOrder).ToList());
+
+    string Get(string key) => Model.FirstOrDefault(c => c.SectionKey == key)?.ContentValue ?? "";
+
+    string TabClass(string tab) => tab == activeTab
+        ? "content-tab-btn active"
+        : "content-tab-btn";
+}
+
+<div class="admin-header-bar">
+    <div>
+        <h1 class="admin-title">✏️ Edit Site Content</h1>
+        <p style="color: #94a3b8; font-size: 0.95rem;">Manage all public-facing text, photos, and links without touching code</p>
+    </div>
+    <a asp-controller="Home" asp-action="Index" target="_blank" class="btn btn-outline">
+        👁 Preview Live Site
+    </a>
+</div>
+
+<!-- Tab Navigation -->
+<div class="content-tabs-nav">
+    <a href="?tab=hero" class="@TabClass("hero")">🏠 Hero</a>
+    <a href="?tab=about" class="@TabClass("about")">👤 About Me</a>
+    <a href="?tab=skills" class="@TabClass("skills")">🛠 Skills</a>
+    <a href="?tab=contact" class="@TabClass("contact")">📬 Contact & Links</a>
+    <a href="?tab=footer" class="@TabClass("footer")">🔻 Footer</a>
+    <a href="?tab=theme" class="@TabClass("theme")">🎨 Color Theme</a>
+</div>
+
+<!-- ═══ HERO TAB ═══ -->
+@if (activeTab == "hero")
+{
+    <form asp-action="Save" method="post" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="returnTab" value="hero" />
+
+        <div class="content-section-grid">
+            <!-- Brand Logo Customization Card -->
+            <div class="content-card">
+                <div class="content-card-header">
+                    <span>🏷️ Header & Brand Logo</span>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Logo Icon Text/Emoji</label>
+                    <input type="text" name="fields[brand.logo_icon]" class="form-control" value="@Get("brand.logo_icon")" placeholder="DS" />
+                    <span style="font-size: 0.72rem; color: #475569;">Key: <code style="background: rgba(255,255,255,0.06); padding: 0.1rem 0.3rem; border-radius: 3px;">brand.logo_icon</code></span>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Logo Brand Name / Text</label>
+                    <input type="text" name="fields[brand.logo_text]" class="form-control" value="@Get("brand.logo_text")" placeholder="DataSpecialist.io" />
+                    <span style="font-size: 0.72rem; color: #475569;">Key: <code style="background: rgba(255,255,255,0.06); padding: 0.1rem 0.3rem; border-radius: 3px;">brand.logo_text</code>. Dot extensions (e.g. <code>.io</code>) are automatically styled in cyan!</span>
+                </div>
+            </div>
+
+            <!-- Current Photo Preview -->
+            <div class="content-card">
+                <div class="content-card-header">
+                    <span>🖼 Profile Photo</span>
+                </div>
+
+                <div style="display: flex; gap: 2rem; align-items: flex-start;">
+                    <div style="flex-shrink: 0;">
+                        <img src="@Get("hero.photo")" alt="Current Profile Photo"
+                             id="photoPreview"
+                             style="width: 140px; height: 140px; object-fit: cover; border-radius: 50%; border: 3px solid var(--primary-indigo); box-shadow: 0 0 25px rgba(99,102,241,0.3);" />
+                        <div style="text-align: center; margin-top: 0.5rem; font-size: 0.78rem; color: #94a3b8;">Current Photo</div>
+                    </div>
+                    <div style="flex-grow: 1;">
+                        <div class="form-group">
+                            <label class="form-label">Upload New Photo File</label>
+                            <input type="file" name="photoFile" class="form-control" accept="image/*"
+                                   onchange="previewPhoto(this)" />
+                            <span style="font-size: 0.78rem; color: #64748b;">JPG, PNG, WebP accepted. Will replace current photo.</span>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Or Paste External Image URL</label>
+                            <input type="text" name="fields[hero.photo]" class="form-control"
+                                   value="@Get("hero.photo")" placeholder="https://images.unsplash.com/..." />
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CV Document Upload Card -->
+            <div class="content-card">
+                <div class="content-card-header">
+                    <span>📄 CV Document Upload</span>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Current CV File</label>
+                    <div style="background: rgba(255, 255, 255, 0.05); padding: 0.75rem 1rem; border-radius: 8px; border: 1px dashed var(--admin-border); display: flex; align-items: center; justify-content: space-between;">
+                        <span style="color: #c7d2fe; font-weight: 600; font-size: 0.9rem;">
+                            @(string.IsNullOrWhiteSpace(Get("hero.cv_filename")) ? "No CV uploaded (generating text fallback)" : Get("hero.cv_filename"))
+                        </span>
+                        @if (!string.IsNullOrWhiteSpace(Get("hero.cv_filepath")))
+                        {
+                            <span style="font-size: 0.8rem; color: var(--admin-success); font-weight: 700;">Active ✅</span>
+                        }
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label">Upload New CV File</label>
+                    <input type="file" name="cvFile" class="form-control" accept=".pdf,.doc,.docx,.txt" />
+                    <span style="font-size: 0.78rem; color: #64748b;">Accepts PDF, DOCX, DOC, or TXT formats.</span>
+                </div>
+            </div>
+
+            <!-- Text Fields -->
+            <div class="content-card">
+                <div class="content-card-header"><span>📝 Hero Text Content</span></div>
+
+                @foreach (var item in contentByGroup.GetValueOrDefault("hero", new()) ?? new())
+                {
+                    if (item.SectionKey == "hero.photo" || item.SectionKey == "hero.cv_filepath" || item.SectionKey == "hero.cv_filename") continue;
+                    <div class="form-group">
+                        <label class="form-label">@item.DisplayLabel</label>
+                        @if (item.ContentValue?.Length > 100)
+                        {
+                            <textarea name="fields[@item.SectionKey]" class="form-control" rows="3">@item.ContentValue</textarea>
+                        }
+                        else
+                        {
+                            <input type="text" name="fields[@item.SectionKey]" class="form-control" value="@item.ContentValue" />
+                        }
+                        <span style="font-size: 0.72rem; color: #475569;">Key: <code style="background: rgba(255,255,255,0.06); padding: 0.1rem 0.3rem; border-radius: 3px;">@item.SectionKey</code></span>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div style="margin-top: 2rem;">
+            <button type="submit" class="btn btn-primary">💾 Save Hero Section</button>
+        </div>
+    </form>
+}
+
+<!-- ═══ ABOUT TAB ═══ -->
+@if (activeTab == "about")
+{
+    var aboutCardNums = Model
+        .Where(c => c.SectionKey.StartsWith("about.card") && c.SectionKey.EndsWith(".icon"))
+        .Select(c => {
+            var part = c.SectionKey.Replace("about.card", "").Replace(".icon", "");
+            return int.TryParse(part, out int n) ? n : 0;
+        })
+        .Where(n => n > 0)
+        .OrderBy(n => n)
+        .ToList();
+    if (!aboutCardNums.Any()) aboutCardNums = new List<int> { 1, 2, 3 };
+
+    <form asp-action="Save" method="post" id="about-save-form">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="returnTab" value="about" />
+
+        <!-- Section Heading -->
+        <div class="content-section-grid">
+            <div class="content-card">
+                <div class="content-card-header"><span>🏷 Section Heading</span></div>
+                @foreach (var item in (contentByGroup.GetValueOrDefault("about", new()) ?? new()).Where(c => c.SectionKey.StartsWith("about.section")))
+                {
+                    <div class="form-group">
+                        <label class="form-label">@item.DisplayLabel</label>
+                        <input type="text" name="fields[@item.SectionKey]" class="form-control" value="@item.ContentValue" />
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- Dynamic Cards -->
+        <div style="margin-top: 1.25rem; display: grid; gap: 1.25rem;">
+            @foreach (var cardNum in aboutCardNums)
+            {
+                var isCardVisible = Get($"about.card{cardNum}.visible") != "false";
+                var visCardId = $"vis_card_{cardNum}";
+                var cardItems = (contentByGroup.GetValueOrDefault("about", new()) ?? new())
+                    .Where(c => c.SectionKey.StartsWith($"about.card{cardNum}.") && !c.SectionKey.EndsWith(".visible"))
+                    .OrderBy(c => c.DisplayOrder)
+                    .ToList();
+
+                <div class="content-card" style="border-left: 3px solid @(isCardVisible ? "var(--primary-cyan)" : "#475569");">
+                    <div class="content-card-header" style="display:flex; justify-content:space-between; align-items:center;">
+                        <span>🃏 About Card @cardNum</span>
+                        <div style="display:flex; gap:0.5rem; align-items:center;">
+                            <input type="hidden" id="@visCardId" name="fields[about.card@(cardNum).visible]" value="@isCardVisible.ToString().ToLower()" />
+                            <button type="button" onclick="toggleItemVis('@visCardId', this)" class="vis-btn @(isCardVisible ? "vis-on" : "vis-off")">
+                                <span>@(isCardVisible ? "👁 Visible" : "🙈 Hidden")</span>
+                            </button>
+                            <button type="button" onclick="deleteAboutCard(@cardNum)" class="vis-btn" style="background:rgba(239,68,68,0.12);color:#f87171;border-color:rgba(239,68,68,0.3);">🗑 Delete</button>
+                        </div>
+                    </div>
+
+                    @foreach (var item in cardItems)
+                    {
+                        <div class="form-group">
+                            <label class="form-label">@item.DisplayLabel</label>
+                            @if (item.ContentType == "emoji")
+                            {
+                                <div style="display:flex; gap:0.75rem; align-items:center;">
+                                    <span id="emoji-preview-@item.SectionKey.Replace(".", "_")" style="font-size:2rem;">@item.ContentValue</span>
+                                    <input type="text" name="fields[@item.SectionKey]" class="form-control" value="@item.ContentValue" placeholder="📊" style="max-width:110px;"
+                                           oninput="document.getElementById('emoji-preview-@item.SectionKey.Replace(".","_")').textContent=this.value" />
+                                </div>
+                            }
+                            else if (item.SectionKey.EndsWith(".desc") || (item.ContentValue?.Length ?? 0) > 80)
+                            {
+                                <textarea name="fields[@item.SectionKey]" class="form-control" rows="3">@item.ContentValue</textarea>
+                            }
+                            else
+                            {
+                                <input type="text" name="fields[@item.SectionKey]" class="form-control" value="@item.ContentValue" />
+                            }
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+
+        <div style="margin-top:2rem; display:flex; gap:1rem; flex-wrap:wrap;">
+            <button type="submit" class="btn btn-primary">💾 Save About Section</button>
+            <button type="button" onclick="addAboutCard()" class="btn btn-outline">➕ Add New Card</button>
+        </div>
+    </form>
+}
+
+<!-- ═══ SKILLS TAB ═══ -->
+@if (activeTab == "skills")
+{
+    var skillNums = Model
+        .Where(c => c.SectionKey.StartsWith("skills.") && c.SectionKey.EndsWith(".name"))
+        .Select(c => {
+            var part = c.SectionKey.Replace("skills.", "").Replace(".name", "");
+            return int.TryParse(part, out int n) ? n : 0;
+        })
+        .Where(n => n > 0)
+        .OrderBy(n => n)
+        .ToList();
+
+    <form asp-action="Save" method="post" id="skills-save-form">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="returnTab" value="skills" />
+
+        <!-- Section Heading -->
+        <div class="content-card" style="max-width:600px; margin-bottom:1.5rem;">
+            <div class="content-card-header"><span>🏷 Section Heading</span></div>
+            <div class="form-group">
+                <label class="form-label">Section Label (small text)</label>
+                <input type="text" name="fields[skills.section_subtitle]" class="form-control" value="@Get("skills.section_subtitle")" />
+            </div>
+            <div class="form-group">
+                <label class="form-label">Section Heading</label>
+                <input type="text" name="fields[skills.section_title]" class="form-control" value="@Get("skills.section_title")" />
+            </div>
+        </div>
+
+        <!-- Dynamic Skill Cards -->
+        <div class="content-skills-grid">
+            @foreach (var skillNum in skillNums)
+            {
+                var isSkillVisible = Get($"skills.{skillNum}.visible") != "false";
+                var visSkillId = $"vis_skill_{skillNum}";
+
+                <div class="content-card" style="border-left:3px solid @(isSkillVisible ? "var(--primary-cyan)" : "#475569");">
+                    <div class="content-card-header" style="display:flex; justify-content:space-between; align-items:center;">
+                        <span>🔹 Skill @skillNum</span>
+                        <div style="display:flex; gap:0.5rem; align-items:center;">
+                            <input type="hidden" id="@visSkillId" name="fields[skills.@(skillNum).visible]" value="@isSkillVisible.ToString().ToLower()" />
+                            <button type="button" onclick="toggleItemVis('@visSkillId', this)" class="vis-btn @(isSkillVisible ? "vis-on" : "vis-off")">
+                                <span>@(isSkillVisible ? "👁 Visible" : "🙈 Hidden")</span>
+                            </button>
+                            <button type="button" onclick="deleteSkill(@skillNum)" class="vis-btn" style="background:rgba(239,68,68,0.12);color:#f87171;border-color:rgba(239,68,68,0.3);">🗑 Delete</button>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Icon Emoji</label>
+                        <div style="display:flex; gap:0.75rem; align-items:center;">
+                            <span id="skill-icon-@skillNum" style="font-size:2rem;">@Get($"skills.{skillNum}.icon")</span>
+                            <input type="text" name="fields[skills.@(skillNum).icon]" class="form-control"
+                                   value="@Get($"skills.{skillNum}.icon")" placeholder="🐍" style="max-width:100px;"
+                                   oninput="document.getElementById('skill-icon-@skillNum').textContent=this.value" />
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Skill Name</label>
+                        <input type="text" name="fields[skills.@(skillNum).name]" class="form-control" value="@Get($"skills.{skillNum}.name")" />
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Short Description</label>
+                        <input type="text" name="fields[skills.@(skillNum).desc]" class="form-control" value="@Get($"skills.{skillNum}.desc")" />
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div style="margin-top:2rem; display:flex; gap:1rem; flex-wrap:wrap;">
+            <button type="submit" class="btn btn-primary">💾 Save Skills Section</button>
+            <button type="button" onclick="addSkill()" class="btn btn-outline">➕ Add New Skill</button>
+        </div>
+    </form>
+}
+
+<!-- ═══ CONTACT TAB ═══ -->
+@if (activeTab == "contact")
+{
+    <form asp-action="Save" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="returnTab" value="contact" />
+
+        <div class="content-section-grid">
+            <div class="content-card">
+                <div class="content-card-header"><span>📬 Contact Details</span></div>
+                @foreach (var item in (contentByGroup.GetValueOrDefault("contact", new()) ?? new()).Where(c => c.ContentType != "url"))
+                {
+                    <div class="form-group">
+                        <label class="form-label">@item.DisplayLabel</label>
+                        <input type="text" name="fields[@item.SectionKey]" class="form-control" value="@item.ContentValue" />
+                    </div>
+                }
+            </div>
+
+            <div class="content-card">
+                <div class="content-card-header"><span>🔗 Social Media Links</span></div>
+                <p style="color: #64748b; font-size: 0.85rem; margin-bottom: 1.25rem;">These links open when visitors click the social icons on the public site.</p>
+                @foreach (var item in (contentByGroup.GetValueOrDefault("contact", new()) ?? new()).Where(c => c.ContentType == "url"))
+                {
+                    <div class="form-group">
+                        <label class="form-label">@item.DisplayLabel</label>
+                        <input type="url" name="fields[@item.SectionKey]" class="form-control" value="@item.ContentValue" placeholder="https://..." />
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div style="margin-top: 2rem;">
+            <button type="submit" class="btn btn-primary">💾 Save Contact Section</button>
+        </div>
+    </form>
+}
+
+<!-- ═══ FOOTER TAB ═══ -->
+@if (activeTab == "footer")
+{
+    <form asp-action="Save" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="returnTab" value="footer" />
+
+        <div class="content-card" style="max-width: 640px;">
+            <div class="content-card-header"><span>🔻 Footer Content</span></div>
+            @foreach (var item in contentByGroup.GetValueOrDefault("footer", new()) ?? new())
+            {
+                <div class="form-group">
+                    <label class="form-label">@item.DisplayLabel</label>
+                    <input type="text" name="fields[@item.SectionKey]" class="form-control" value="@item.ContentValue" />
+                </div>
+            }
+        </div>
+
+        <div style="margin-top: 2rem;">
+            <button type="submit" class="btn btn-primary">💾 Save Footer</button>
+        </div>
+    </form>
+}
+
+
+<!-- ═══ THEME TAB ═══ -->
+@if (activeTab == "theme")
+{
+    var themeOptions = new[]
+    {
+        new { Key = "cyber-teal",   Name = "Cyber Teal",   C1 = "#06b6d4", C2 = "#6366f1", C3 = "#a855f7", IsDefault = true  },
+        new { Key = "ocean-blue",   Name = "Ocean Blue",   C1 = "#0ea5e9", C2 = "#3b82f6", C3 = "#6366f1", IsDefault = false },
+        new { Key = "emerald",      Name = "Emerald Isle", C1 = "#10b981", C2 = "#059669", C3 = "#06b6d4", IsDefault = false },
+        new { Key = "sunset-fire",  Name = "Sunset Fire",  C1 = "#f97316", C2 = "#ef4444", C3 = "#ec4899", IsDefault = false },
+        new { Key = "rose-gold",    Name = "Rose Gold",    C1 = "#f43f5e", C2 = "#ec4899", C3 = "#a855f7", IsDefault = false },
+        new { Key = "golden-hour",  Name = "Golden Hour",  C1 = "#eab308", C2 = "#f97316", C3 = "#ef4444", IsDefault = false },
+        new { Key = "neon-pink",    Name = "Neon Pink",    C1 = "#ec4899", C2 = "#a855f7", C3 = "#8b5cf6", IsDefault = false },
+        new { Key = "forest-green", Name = "Forest Green", C1 = "#22c55e", C2 = "#84cc16", C3 = "#10b981", IsDefault = false },
+        new { Key = "royal-purple", Name = "Royal Purple", C1 = "#8b5cf6", C2 = "#7c3aed", C3 = "#6366f1", IsDefault = false },
+        new { Key = "crimson-red",  Name = "Crimson Red",  C1 = "#ef4444", C2 = "#dc2626", C3 = "#f97316", IsDefault = false },
+        new { Key = "arctic-sky",   Name = "Arctic Sky",   C1 = "#38bdf8", C2 = "#0ea5e9", C3 = "#06b6d4", IsDefault = false },
+        new { Key = "violet-dream", Name = "Violet Dream", C1 = "#7c3aed", C2 = "#a855f7", C3 = "#ec4899", IsDefault = false },
+    };
+    var currentTheme = Get("theme.active") == "" ? "cyber-teal" : Get("theme.active");
+
+    <form asp-action="Save" method="post" id="theme-form">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="returnTab" value="theme" />
+        <input type="hidden" id="theme-active-input" name="fields[theme.active]" value="@currentTheme" />
+        <input type="hidden" id="bg-active-input" name="fields[theme.bg]" value="@Get("theme.bg")" />
+
+        <div class="content-card">
+            <div class="content-card-header"><span>🎨 Portfolio Color Theme</span></div>
+            <p style="color: #94a3b8; margin-bottom: 1.75rem; font-size: 0.9rem; line-height: 1.6;">
+                Choose from 12 curated color palettes. Click any theme to instantly preview the colors —
+                then click <strong style="color: #fff;">Apply Theme</strong> to save and push it live to your public portfolio.
+            </p>
+
+            <!-- 12 Swatches Grid -->
+            <div id="theme-swatches" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 1rem;">
+                @foreach (var th in themeOptions)
+                {
+                    var isSel = (currentTheme == th.Key);
+                    <div class="theme-sw @(isSel ? "theme-sw-active" : "")"
+                         id="sw-@th.Key"
+                         data-key="@th.Key"
+                         data-c1="@th.C1" data-c2="@th.C2" data-c3="@th.C3"
+                         onclick="selectTheme('@th.Key','@th.C1','@th.C2','@th.C3')"
+                         title="@th.Name"
+                         style="cursor: pointer; border-radius: 14px; padding: 1rem 1rem 0.85rem; transition: all 0.22s; position: relative; user-select: none;
+                                border: 2px solid @(isSel ? th.C1 : "rgba(255,255,255,0.08)");
+                                background: rgba(15,23,42,0.65);
+                                box-shadow: @(isSel ? "0 0 18px " + th.C1 + "55" : "none");">
+
+                        @if (th.IsDefault)
+                        {
+                            <div style="position: absolute; top: 9px; right: 9px; font-size: 0.6rem; background: @th.C1; color: #000; padding: 0.1rem 0.45rem; border-radius: 20px; font-weight: 800; letter-spacing: 0.3px;">DEFAULT</div>
+                        }
+                        @if (isSel)
+                        {
+                            <div id="badge-@th.Key" style="position: absolute; top: 9px; left: 9px; font-size: 0.6rem; background: @th.C1; color: #000; padding: 0.1rem 0.45rem; border-radius: 20px; font-weight: 800;">✓ ACTIVE</div>
+                        }
+
+                        <!-- Gradient bar -->
+                        <div style="height: 52px; border-radius: 9px; margin-bottom: 0.75rem;
+                                    background: linear-gradient(135deg, @th.C1 0%, @th.C2 50%, @th.C3 100%);
+                                    box-shadow: 0 4px 14px @(th.C2 + "44");"></div>
+
+                        <!-- Color dots -->
+                        <div style="display: flex; gap: 0.4rem; margin-bottom: 0.6rem; align-items: center;">
+                            <div style="width: 14px; height: 14px; border-radius: 50%; background: @th.C1;"></div>
+                            <div style="width: 14px; height: 14px; border-radius: 50%; background: @th.C2;"></div>
+                            <div style="width: 14px; height: 14px; border-radius: 50%; background: @th.C3;"></div>
+                            <div style="font-size: 0.72rem; color: #64748b; margin-left: 2px;">@th.C1 · @th.C2</div>
+                        </div>
+
+                        <div style="font-size: 0.88rem; font-weight: 700; color: @(isSel ? th.C1 : "#cbd5e1");" class="sw-label">@th.Name</div>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- ── Background Style Section ── -->
+        <div class="content-card" style="margin-top: 1.5rem;">
+            <div class="content-card-header"><span>🌑 Background Style</span></div>
+            <p style="color: #94a3b8; margin-bottom: 1.5rem; font-size: 0.88rem; line-height: 1.6;">
+                Choose your portfolio's background atmosphere. Each style uses a dark base with different radial glow effects.
+            </p>
+            @{
+                var bgOptions = new[]
+                {
+                    new { Key = "deep-space",  Name = "Deep Space",   Color = "#0b0f19", G1 = "rgba(99,102,241,0.18)",  G2 = "rgba(6,182,212,0.18)",   IsDefault = true  },
+                    new { Key = "pure-void",   Name = "Pure Void",    Color = "#060608", G1 = "rgba(0,0,0,0)",           G2 = "rgba(0,0,0,0)",           IsDefault = false },
+                    new { Key = "midnight",    Name = "Midnight",     Color = "#09060f", G1 = "rgba(168,85,247,0.25)",   G2 = "rgba(99,102,241,0.18)",   IsDefault = false },
+                    new { Key = "obsidian",    Name = "Obsidian",     Color = "#0e0e0f", G1 = "rgba(255,255,255,0.07)",  G2 = "rgba(255,255,255,0.04)",  IsDefault = false },
+                    new { Key = "dark-forest", Name = "Dark Forest",  Color = "#060d08", G1 = "rgba(16,185,129,0.22)",   G2 = "rgba(34,197,94,0.14)",    IsDefault = false },
+                    new { Key = "deep-ocean",  Name = "Deep Ocean",   Color = "#050d18", G1 = "rgba(14,165,233,0.22)",   G2 = "rgba(59,130,246,0.18)",   IsDefault = false },
+                    new { Key = "dark-ember",  Name = "Dark Ember",   Color = "#130809", G1 = "rgba(239,68,68,0.22)",    G2 = "rgba(249,115,22,0.16)",   IsDefault = false },
+                    new { Key = "aurora",      Name = "Aurora",       Color = "#060e10", G1 = "rgba(6,182,212,0.28)",    G2 = "rgba(16,185,129,0.20)",   IsDefault = false },
+                    new { Key = "dark-rose",   Name = "Dark Rose",    Color = "#13060e", G1 = "rgba(244,63,94,0.22)",    G2 = "rgba(236,72,153,0.18)",   IsDefault = false },
+                    new { Key = "cosmic",      Name = "Cosmic",       Color = "#060718", G1 = "rgba(99,102,241,0.28)",   G2 = "rgba(56,189,248,0.20)",   IsDefault = false },
+                    new { Key = "shadow-mist", Name = "Shadow Mist",  Color = "#0c0d10", G1 = "rgba(148,163,184,0.12)", G2 = "rgba(100,116,139,0.08)",  IsDefault = false },
+                    new { Key = "dark-plum",   Name = "Dark Plum",    Color = "#0c0812", G1 = "rgba(139,92,246,0.28)",   G2 = "rgba(167,85,247,0.20)",   IsDefault = false },
+                };
+                var currentBg = Get("theme.bg") == "" ? "deep-space" : Get("theme.bg");
+            }
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 1rem;">
+                @foreach (var b in bgOptions)
+                {
+                    var bSel = (currentBg == b.Key);
+                    <div class="bg-sw"
+                         id="bgsw-@b.Key"
+                         data-bkey="@b.Key"
+                         data-bcolor="@b.Color" data-bg1="@b.G1" data-bg2="@b.G2"
+                         onclick="selectBg('@b.Key','@b.Color','@b.G1','@b.G2')"
+                         style="cursor: pointer; border-radius: 14px; padding: 0.85rem; transition: all 0.22s; position: relative; user-select: none;
+                                border: 2px solid @(bSel ? "#94a3b8" : "rgba(255,255,255,0.08)");
+                                background: rgba(15,23,42,0.6);
+                                box-shadow: @(bSel ? "0 0 14px rgba(255,255,255,0.12)" : "none");">
+
+                        @if (b.IsDefault)
+                        {
+                            <div style="position: absolute; top: 7px; right: 7px; font-size: 0.58rem; background: #94a3b8; color: #000; padding: 0.05rem 0.4rem; border-radius: 20px; font-weight: 800;">DEFAULT</div>
+                        }
+                        @if (bSel)
+                        {
+                            <div id="bgbadge-@b.Key" style="position: absolute; top: 7px; left: 7px; font-size: 0.58rem; background: #e2e8f0; color: #000; padding: 0.05rem 0.4rem; border-radius: 20px; font-weight: 800;">✓ ACTIVE</div>
+                        }
+
+                        <!-- Mini background preview -->
+                        <div style="height: 52px; border-radius: 9px; margin-bottom: 0.7rem; overflow: hidden;
+                                    background-color: @b.Color;
+                                    background-image: radial-gradient(circle at 20% 20%, @b.G1 0%, transparent 65%),
+                                                      radial-gradient(circle at 80% 80%, @b.G2 0%, transparent 65%);
+                                    border: 1px solid rgba(255,255,255,0.06);"></div>
+
+                        <!-- Base color dot + label -->
+                        <div style="display: flex; align-items: center; gap: 0.5rem;">
+                            <div style="width: 10px; height: 10px; border-radius: 50%; background: @b.Color; border: 1px solid rgba(255,255,255,0.2); flex-shrink:0;"></div>
+                            <div style="font-size: 0.8rem; font-weight: 600; color: @(bSel ? "#e2e8f0" : "#94a3b8");" class="bg-sw-label">@b.Name</div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div style="margin-top: 2rem; display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
+            <button type="submit" class="btn btn-primary" style="font-size: 1rem; padding: 0.75rem 1.75rem;">💾 Apply Theme &amp; Background</button>
+            <a asp-controller="Home" asp-action="Index" target="_blank" class="btn btn-outline">👁 Preview Public Portfolio</a>
+            <span style="font-size: 0.8rem; color: #475569;">Color: <strong style="color: #94a3b8;">@(themeOptions.FirstOrDefault(t => t.Key == currentTheme)?.Name ?? currentTheme)</strong></span>
+        </div>
+    </form>
+
+    <style>
+        .theme-sw:hover  { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0,0,0,0.35) !important; }
+        .bg-sw:hover     { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0,0,0,0.4)  !important; }
+    </style>
+}
+
+
+
+@section Scripts {
+<script>
+    /* ── Photo preview ───────────────────────── */
+    function previewPhoto(input) {
+        if (input.files && input.files[0]) {
+            const reader = new FileReader();
+            reader.onload = e => document.getElementById('photoPreview').src = e.target.result;
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+
+    /* ── Visibility toggle ───────────────────── */
+    function toggleItemVis(inputId, btn) {
+        var input = document.getElementById(inputId);
+        var span = btn.querySelector('span');
+        var card = btn.closest('.content-card');
+        if (input.value === 'true') {
+            input.value = 'false';
+            span.textContent = '🙈 Hidden';
+            btn.classList.remove('vis-on'); btn.classList.add('vis-off');
+            if (card) card.style.borderLeftColor = '#475569';
+        } else {
+            input.value = 'true';
+            span.textContent = '👁 Visible';
+            btn.classList.remove('vis-off'); btn.classList.add('vis-on');
+            if (card) card.style.borderLeftColor = 'var(--primary-cyan)';
+        }
+    }
+
+    /* ── Shared helper ───────────────────────── */
+    function getToken() {
+        var el = document.querySelector('input[name="__RequestVerificationToken"]');
+        return el ? el.value : '';
+    }
+    function submitAction(url, params) {
+        var f = document.createElement('form');
+        f.method = 'POST'; f.action = url;
+        var t = document.createElement('input'); t.type='hidden'; t.name='__RequestVerificationToken'; t.value=getToken(); f.appendChild(t);
+        Object.entries(params).forEach(function([k,v]){ var i=document.createElement('input'); i.type='hidden'; i.name=k; i.value=v; f.appendChild(i); });
+        document.body.appendChild(f); f.submit();
+    }
+
+    /* ── About card actions ──────────────────── */
+    function deleteAboutCard(num) {
+        if (!confirm('Delete About Card #' + num + '? This cannot be undone.')) return;
+        submitAction('/Admin/Content/DeleteCard', { cardNum: num });
+    }
+    function addAboutCard() { submitAction('/Admin/Content/AddCard', {}); }
+
+    /* ── Skill actions ───────────────────────── */
+    function deleteSkill(num) {
+        if (!confirm('Delete Skill #' + num + '? This cannot be undone.')) return;
+        submitAction('/Admin/Content/DeleteSkill', { skillNum: num });
+    }
+    function addSkill() { submitAction('/Admin/Content/AddSkill', {}); }
+
+    /* ── Color theme picker ──────────────────── */
+    function selectTheme(key, c1, c2, c3) {
+        // Update hidden form input
+        document.getElementById('theme-active-input').value = key;
+
+        // Reset all swatches
+        document.querySelectorAll('.theme-sw').forEach(function(el) {
+            el.style.borderColor = 'rgba(255,255,255,0.08)';
+            el.style.boxShadow = 'none';
+            el.classList.remove('theme-sw-active');
+            var lbl = el.querySelector('.sw-label');
+            if (lbl) lbl.style.color = '#cbd5e1';
+            var badge = el.querySelector('[id^="badge-"]');
+            if (badge) badge.remove();
+        });
+
+        // Highlight selected swatch
+        var sw = document.getElementById('sw-' + key);
+        if (sw) {
+            sw.style.borderColor = c1;
+            sw.style.boxShadow = '0 0 18px ' + c1 + '55';
+            sw.classList.add('theme-sw-active');
+            var lbl2 = sw.querySelector('.sw-label');
+            if (lbl2) lbl2.style.color = c1;
+            // Add active badge
+            var badge2 = document.createElement('div');
+            badge2.id = 'badge-' + key;
+            badge2.setAttribute('style', 'position:absolute;top:9px;left:9px;font-size:0.6rem;background:'+c1+';color:#000;padding:0.1rem 0.45rem;border-radius:20px;font-weight:800;');
+            badge2.textContent = '✓ ACTIVE';
+            sw.appendChild(badge2);
+        }
+
+        // Instant CSS variable preview on the admin page
+        var root = document.documentElement;
+        root.style.setProperty('--primary-cyan',   c1);
+        root.style.setProperty('--primary-indigo', c2);
+        root.style.setProperty('--primary-purple', c3);
+        root.style.setProperty('--gradient-accent', 'linear-gradient(135deg,' + c1 + ' 0%,' + c2 + ' 50%,' + c3 + ' 100%)');
+        root.style.setProperty('--border-accent', c2 + '4D');
+        root.style.setProperty('--shadow-neon', '0 0 25px ' + c2 + '40');
+    }
+
+    /* ── Background style picker ─────────────── */
+    function selectBg(key, color, g1, g2) {
+        // Update hidden form input
+        document.getElementById('bg-active-input').value = key;
+
+        // Reset all bg swatches
+        document.querySelectorAll('.bg-sw').forEach(function(el) {
+            el.style.borderColor = 'rgba(255,255,255,0.08)';
+            el.style.boxShadow = 'none';
+            var lbl = el.querySelector('.bg-sw-label');
+            if (lbl) lbl.style.color = '#94a3b8';
+            var badge = el.querySelector('[id^="bgbadge-"]');
+            if (badge) badge.remove();
+        });
+
+        // Highlight selected swatch
+        var sw = document.getElementById('bgsw-' + key);
+        if (sw) {
+            sw.style.borderColor = '#94a3b8';
+            sw.style.boxShadow = '0 0 14px rgba(255,255,255,0.12)';
+            var lbl2 = sw.querySelector('.bg-sw-label');
+            if (lbl2) lbl2.style.color = '#e2e8f0';
+            var badge2 = document.createElement('div');
+            badge2.id = 'bgbadge-' + key;
+            badge2.setAttribute('style', 'position:absolute;top:7px;left:7px;font-size:0.58rem;background:#e2e8f0;color:#000;padding:0.05rem 0.4rem;border-radius:20px;font-weight:800;');
+            badge2.textContent = '✓ ACTIVE';
+            sw.appendChild(badge2);
+        }
+
+        // Instant background preview on page
+        document.body.style.backgroundColor = color;
+        document.body.style.backgroundImage =
+            'radial-gradient(circle at 15% 15%, ' + g1 + ' 0%, transparent 40%),' +
+            'radial-gradient(circle at 85% 85%, ' + g2 + ' 0%, transparent 40%)';
+    }
+
+    /* ── Admin credentials tooltip ───────────── */
+    var _credOpen = false;
+    function toggleAdminCred(e) {
+        e.preventDefault(); e.stopPropagation();
+        _credOpen = !_credOpen;
+        document.getElementById('admin-cred-popover').style.display = _credOpen ? 'block' : 'none';
+    }
+    document.addEventListener('click', function() {
+        if (_credOpen) { _credOpen = false; document.getElementById('admin-cred-popover').style.display='none'; }
+    });
+</script>
+<style>
+    .vis-btn { display:inline-flex; align-items:center; gap:0.3rem; padding:0.25rem 0.65rem; border-radius:20px; font-size:0.78rem; font-weight:600; border:1px solid transparent; cursor:pointer; transition:all .2s; }
+    .vis-on  { background:rgba(6,182,212,0.15); color:#22d3ee; border-color:rgba(6,182,212,0.3); }
+    .vis-off { background:rgba(100,116,139,0.15); color:#94a3b8; border-color:rgba(100,116,139,0.3); }
+    .vis-btn:hover { filter:brightness(1.2); }
+</style>
+}

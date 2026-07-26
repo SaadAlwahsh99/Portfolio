@@ -1,0 +1,82 @@
+@model Portfolio.Models.ViewModels.ProjectFormViewModel
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Add New Project";
+}
+
+<div class="admin-header-bar">
+    <div>
+        <h1 class="admin-title">Add New Project</h1>
+        <p style="color: #94a3b8; font-size: 0.95rem;">Enter project details, category, tech stack tags, and image</p>
+    </div>
+    <a asp-action="Index" class="btn btn-outline">&larr; Back to Projects</a>
+</div>
+
+<div class="admin-form-card">
+    <form asp-action="Create" method="post" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+
+        <div class="form-group">
+            <label asp-for="Title" class="form-label">Project Title</label>
+            <input asp-for="Title" class="form-control" placeholder="e.g. Automated KoboToolbox Field Data Pipeline" required />
+            <span asp-validation-for="Title" style="color: #f87171; font-size: 0.8rem;"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="CategoryId" class="form-label">Category</label>
+            <select asp-for="CategoryId" asp-items="Model.CategoryOptions" class="form-control" required>
+                <option value="">-- Select Category --</option>
+            </select>
+            <span asp-validation-for="CategoryId" style="color: #f87171; font-size: 0.8rem;"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="Description" class="form-label">Brief Description (Showcased on home card)</label>
+            <textarea asp-for="Description" class="form-control" rows="2" placeholder="Brief summary showcased on card..." required></textarea>
+            <span asp-validation-for="Description" style="color: #f87171; font-size: 0.8rem;"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="LongDescription" class="form-label">Detailed Project Description (Long Case Study)</label>
+            <textarea asp-for="LongDescription" class="form-control" rows="6" placeholder="Rich detailed case study, challenges, implementations, and metrics (HTML or raw text allowed)..."></textarea>
+            <span asp-validation-for="LongDescription" style="color: #f87171; font-size: 0.8rem;"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="TechStack" class="form-label">Tech Stack Tags (Comma-separated)</label>
+            <input asp-for="TechStack" class="form-control" placeholder="e.g. Python, KoboToolbox API, PostgreSQL, Docker" />
+            <span asp-validation-for="TechStack" style="color: #f87171; font-size: 0.8rem;"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="ImageFile" class="form-label">Thumbnail Image File Upload</label>
+            <input asp-for="ImageFile" type="file" class="form-control" accept="image/*" />
+        </div>
+
+        <div class="form-group">
+            <label asp-for="GalleryFiles" class="form-label">Gallery Images (Upload multiple)</label>
+            <input asp-for="GalleryFiles" type="file" class="form-control" accept="image/*" multiple />
+            <span style="font-size: 0.78rem; color: #64748b;">Select one or more images to display in the case study image gallery.</span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="ImageUrlInput" class="form-label">Or External Image URL</label>
+            <input asp-for="ImageUrlInput" class="form-control" placeholder="https://images.unsplash.com/..." />
+        </div>
+
+        <div class="form-group">
+            <label asp-for="ExternalUrl" class="form-label">External Project Link (GitHub / Demo)</label>
+            <input asp-for="ExternalUrl" class="form-control" placeholder="https://github.com/your-username/project" />
+        </div>
+
+        <div class="form-group" style="display: flex; align-items: center; gap: 0.5rem; margin-top: 1.5rem;">
+            <input asp-for="IsFeatured" id="IsFeatured" style="accent-color: var(--primary-cyan); width: 18px; height: 18px;" />
+            <label for="IsFeatured" style="font-size: 0.9rem; color: #fff; cursor: pointer;">Feature on Portfolio Home Page</label>
+        </div>
+
+        <div style="margin-top: 2rem; display: flex; gap: 1rem;">
+            <button type="submit" class="btn btn-primary">Save Project</button>
+            <a asp-action="Index" class="btn btn-outline">Cancel</a>
+        </div>
+    </form>
+</div>

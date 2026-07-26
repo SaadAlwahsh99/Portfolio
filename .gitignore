@@ -1,0 +1,75 @@
+## ── .NET / ASP.NET Core ──────────────────────────────────────
+# Build results
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Ww][Ii][Nn]32/
+[Aa][Rr][Mm]/
+[Aa][Rr][Mm]64/
+bld/
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+
+# Visual Studio files
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docview
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+
+# Rider
+.idea/
+*.sln.iml
+
+# NuGet
+*.nupkg
+**/[Pp]ackages/*
+!**/[Pp]ackages/build/
+*.nuget.props
+*.nuget.targets
+
+# MSBuild
+project.lock.json
+project.fragment.lock.json
+artifacts/
+
+# ASP.NET Scaffolding
+ScaffoldingReadMe.txt
+
+## ── Database (SQLite) ────────────────────────────────────────
+# Do NOT commit the live database — it contains admin credentials
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+## ── Uploaded Files ───────────────────────────────────────────
+# User-uploaded profile photos, CVs, and project images are runtime data
+Portfolio/wwwroot/uploads/
+
+## ── User Secrets / Sensitive Config ─────────────────────────
+secrets.json
+appsettings.Production.json
+appsettings.Local.json
+
+## ── OS & Editor Noise ────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*~
+
+## ── Implementation notes (dev-only) ─────────────────────────
+implementation_plan.md

@@ -1,0 +1,67 @@
+@model IEnumerable<Portfolio.Models.ContactMessage>
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Messages / Inbox";
+}
+
+<div class="admin-header-bar">
+    <div>
+        <h1 class="admin-title">Public Contact Submissions Inbox</h1>
+        <p style="color: #94a3b8; font-size: 0.95rem;">View inquiries, messages, and consultation requests submitted via the contact form</p>
+    </div>
+</div>
+
+<div class="table-card">
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th>Status</th>
+                <th>Sender Name</th>
+                <th>Email Address</th>
+                <th>Subject</th>
+                <th>Date Received</th>
+                <th style="text-align: right;">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var msg in Model)
+            {
+                <tr style="@(msg.IsRead ? "" : "background: rgba(99, 102, 241, 0.05);")">
+                    <td>
+                        @if (msg.IsRead)
+                        {
+                            <span class="badge-read">Read</span>
+                        }
+                        else
+                        {
+                            <span class="badge-unread">NEW UNREAD</span>
+                        }
+                    </td>
+                    <td style="font-weight: 700; color: #fff;">@msg.SenderName</td>
+                    <td>
+                        <a href="mailto:@msg.SenderEmail" style="color: var(--primary-cyan); text-decoration: underline;">@msg.SenderEmail</a>
+                    </td>
+                    <td style="color: #e2e8f0;">@msg.Subject</td>
+                    <td style="color: #94a3b8; font-size: 0.85rem;">@msg.SubmittedAt.ToString("MMM dd, yyyy HH:mm")</td>
+                    <td style="text-align: right;">
+                        <div style="display: flex; gap: 0.5rem; justify-content: flex-end;">
+                            <a asp-action="Details" asp-route-id="@msg.Id" class="btn btn-outline" style="padding: 0.35rem 0.75rem; font-size: 0.8rem;">Read Message</a>
+                            
+                            <form asp-action="ToggleRead" asp-route-id="@msg.Id" method="post" style="display: inline;">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-outline" style="padding: 0.35rem 0.75rem; font-size: 0.8rem;">
+                                    @(msg.IsRead ? "Mark Unread" : "Mark Read")
+                                </button>
+                            </form>
+
+                            <form asp-action="Delete" asp-route-id="@msg.Id" method="post" onsubmit="return confirm('Delete this message?');" style="display: inline;">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-outline" style="padding: 0.35rem 0.75rem; font-size: 0.8rem; border-color: rgba(239,68,68,0.4); color: #ef4444;">Delete</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

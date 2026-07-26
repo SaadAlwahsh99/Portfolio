@@ -1,0 +1,63 @@
+@model IEnumerable<Portfolio.Models.Project>
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Manage Projects";
+}
+
+<div class="admin-header-bar">
+    <div>
+        <h1 class="admin-title">Project Portfolio CRUD</h1>
+        <p style="color: #94a3b8; font-size: 0.95rem;">Add, edit, update, or remove portfolio showcase projects</p>
+    </div>
+    <a asp-action="Create" class="btn btn-primary">
+        + Create New Project
+    </a>
+</div>
+
+<div class="table-card">
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th style="width: 70px;">Image</th>
+                <th>Title</th>
+                <th>Category</th>
+                <th>Tech Stack</th>
+                <th>Created</th>
+                <th style="text-align: right;">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var project in Model)
+            {
+                <tr>
+                    <td>
+                        <img src="@project.ImageUrl" alt="@project.Title" style="width: 50px; height: 38px; object-fit: cover; border-radius: 6px;" />
+                    </td>
+                    <td>
+                        <div style="font-weight: 600; color: #fff;">@project.Title</div>
+                        <div style="font-size: 0.8rem; color: #94a3b8; max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">@project.Description</div>
+                    </td>
+                    <td>
+                        <span class="tag">@(project.Category?.Name ?? "Unassigned")</span>
+                    </td>
+                    <td>
+                        <div style="font-size: 0.85rem; color: #a5b4fc;">@project.TechStack</div>
+                    </td>
+                    <td style="color: #94a3b8; font-size: 0.85rem;">
+                        @project.CreatedAt.ToString("yyyy-MM-dd")
+                    </td>
+                    <td style="text-align: right;">
+                        <div style="display: flex; gap: 0.5rem; justify-content: flex-end;">
+                            <a asp-action="Edit" asp-route-id="@project.Id" class="btn btn-outline" style="padding: 0.4rem 0.8rem; font-size: 0.82rem;">Edit</a>
+                            
+                            <form asp-action="Delete" asp-route-id="@project.Id" method="post" onsubmit="return confirm('Are you sure you want to delete this project?');" style="display: inline;">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-outline" style="padding: 0.4rem 0.8rem; font-size: 0.82rem; border-color: rgba(239,68,68,0.4); color: #ef4444;">Delete</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
